@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Preview</title>
+<style>html,body{height:100%;margin:0;background:#222;color:#eee;font:17px/1.6 sans-serif}body{display:flex;align-items:center;justify-content:center;text-align:center}</style>
+</head><body><p id="m">載入中…</p>
+<script>
+(async function () {
+  var m = document.getElementById('m'), P = {};
+  async function page(p) {
+    var k = location.hash.slice(1), raw = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/') + '='), function (c) { return c.charCodeAt(0); });
+    var r = await fetch(p + '.bin', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    var d = new Uint8Array(await r.arrayBuffer()), ck = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, ck, d.slice(12)));
+  }
+  try {
+    if (!/^[\w-]{43}$/.test(location.hash.slice(1))) { m.textContent = '請用完整的連結開啟'; return; }
+    var p = new URLSearchParams(location.search).get('p') || 'c'; if (!/^[ctoi]$/.test(p)) p = 'c';
+    var up = null; try { if (parent !== window && parent.getPage) up = parent.getPage; } catch (e) {}
+    var t = up ? await up(p) : await page(p);
+    window.getPage = function (q) { return P[q] || (P[q] = page(q)); };   // 對照表的六個畫面共用同一份，不重複下載
+    document.open(); document.write(t); document.close();
+  } catch (e) { m.textContent = '打不開：連結不完整，或網路中斷，請重新整理'; }
+})();
+</script></body></html>
