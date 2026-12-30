@@ -20,6 +20,7 @@
     var up = null; try { if (parent !== window && parent.getPage) up = parent.getPage; } catch (e) {}
     var t = up ? await up(p) : await page(p);
     window.getPage = function (q) { return P[q] || (P[q] = page(q)); };   // 對照表的六個畫面共用同一份，不重複下載
+    if (document.readyState !== 'complete') await new Promise(function (r) { addEventListener('load', r, { once: true }); });   // 沒載完就寫入，內容會接在「載入中」後面
     document.open(); document.write(t); document.close();
   } catch (e) { m.textContent = '打不開：連結不完整，或網路中斷，請重新整理'; }
 })();
